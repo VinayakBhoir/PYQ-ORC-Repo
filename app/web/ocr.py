@@ -1,14 +1,26 @@
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+import sqlite3
 
-from app.services import ocr
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+
+from app.db.connection import get_db
+from app.repositories import classify
+from app.services import ai, ocr
 
 router = APIRouter()
 
 
 @router.post("/ocr")
-def run_ocr(image: UploadFile = File(...), lang: str = Form("en")):
+def run_ocr(image: UploadFile = File(...), lang: str = Form("en"),
+            use_ai: str = Form(""), db: sqlite3.Connection = Depends(get_db)):
     try:
         raw = ocr.read(image.file.read(), lang)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    if use_ai:
+        try:
+            topics = [row["path"] for row in classify.topic_paths(db)]
+            return {"raw": raw, **ai.structure(raw, topics)}
+        except (OSError, ValueError, KeyError) as e:
+            return {"raw": raw, **ocr.parse(raw),
+                    "warning": f"AI failed, used plain OCR ({e})."}
     return {"raw": raw, **ocr.parse(raw)}
