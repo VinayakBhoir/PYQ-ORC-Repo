@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block content %}
+{% macro val(name) %}{{ values[name] if values.get(name) is not none else '' }}{% endmacro %}
+
+{% macro image(slot, label) %}
+<div class="slot" tabindex="0">
+  <span>{{ label }} <small>(choose a file, or click this box and press Ctrl+V)</small></span>
+  <input type="file" name="file_{{ slot }}" accept="image/*">
+  {% if values.get("img_" ~ slot) %}
+  <img src="/images/{{ values['img_' ~ slot] }}" alt="{{ label }}">
+  <input type="hidden" name="img_{{ slot }}" value="{{ values['img_' ~ slot] }}">
+  <label class="inline"><input type="checkbox" name="remove_{{ slot }}" value="1"> Remove</label>
+  {% endif %}
+</div>
+{% endmacro %}
+
+<p><a href="/papers/{{ paper.id }}/questions">← {{ paper.id }}</a></p>
+<h1>{{ "Edit question" if number else "Add question" }}</h1>
+{% if saved %}<p class="ok">Question {{ saved }} saved.</p>{% endif %}
+{% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+
+<form method="post" class="stack" enctype="multipart/form-data">
+  <div class="grid">
+    <label>Number * <input type="number" name="number" min="1" required value="{{ val('number') }}"></label>
+    <label>Page <input type="number" name="page" min="1" value="{{ val('page') }}"></label>
+    <label>Printed label, e.g. 1(a) <input name="display_no" value="{{ val('display_no') }}"></label>
+    <label>Section <input name="section" value="{{ val('section') }}"></label>
+    <label>Type
+      <select name="format" id="format">
+        {% for f in formats %}
+        <option {% if values.get("format") == f %}selected{% endif %}>{{ f }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Status
+      <select name="status">
+        {% for s in ["draft", "proofread", "verified"] %}
+        <option {% if values.get("status") == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <p>Printed on the paper (blank = the languages you fill):
+    {% for code, name in languages.items() %}
+    <label class="inline"><input type="checkbox" name="printed" value="{{ code }}"
+      {% if code in values.get("printed", []) %}checked{% endif %}> {{ name }}</label>
+    {% endfor %}
+  </p>
+
+  <p><small>Equations: write LaTeX between \ ( and \ ) without the spaces.</small></p>
+  {{ image("figure", "Question figure or chart") }}
+
+  {% for code, name in languages.items() %}
+  <details {% if code == "en" or values.get(code ~ "_stem") %}open{% endif %}>
+    <summary>{{ name }}</summary>
+    <label>Question <textarea name="{{ code }}_stem" rows="3">{{ val(code ~ '_stem') }}</textarea></label>
+    <label>Figure or chart values in words (for search)
+      <input name="{{ code }}_figure_text" value="{{ val(code ~ '_figure_text') }}"></label>
+    <label data-show="statements">Statements, one per line, with their labels
+      <textarea name="{{ code }}_statements" rows="4">{{ val(code ~ '_statements') }}</textarea></label>
+    <label data-show="match">List I, one per line, with labels
+      <textarea name="{{ code }}_list1" rows="4">{{ val(code ~ '_list1') }}</textarea></label>
+    <label data-show="match">List II heading (optional)
+      <input name="{{ code }}_list2_title" value="{{ val(code ~ '_list2_title') }}"></label>
+    <label data-show="match">List II, one per line, with labels
+      <textarea name="{{ code }}_list2" rows="4">{{ val(code ~ '_list2') }}</textarea></label>
+    <label data-show="statements match">Line after the lists (optional)
+      <input name="{{ code }}_closing" value="{{ val(code ~ '_closing') }}"></label>
+    {% for i in range(1, max_options + 1) %}
+    <label>Option {{ i }} <input name="{{ code }}_opt{{ i }}" value="{{ val(code ~ '_opt' ~ i) }}"></label>
+    {% endfor %}
+    <label>Explanation <textarea name="{{ code }}_explanation" rows="2">{{ val(code ~ '_explanation') }}</textarea></label>
+  </details>
+  {% endfor %}
+
+  <details {% if values.get("format") == "figure" or values.get("img_opt1") %}open{% endif %}>
+    <summary>Option images (shared by all languages)</summary>
+    {% for i in range(1, max_options + 1) %}{{ image("opt" ~ i, "Option " ~ i) }}{% endfor %}
+  </details>
+
+  <p>Correct option(s):
+    {% for i in range(1, max_options + 1) %}
+    <label class="inline"><input type="checkbox" name="correct" value="{{ i }}"
+      {% if i|string in values.get("correct", []) %}checked{% endif %}> {{ i }}</label>
+    {% endfor %}
+  </p>
+  {{ image("scan", "Crop of the scanned question (optional)") }}
+  <label>Notes (printing errors, doubts) <textarea name="notes" rows="2">{{ val('notes') }}</textarea></label>
+  <div id="preview" class="preview">Equation preview appears here as you type.</div>
+  <button type="submit">{{ "Save" if number else "Save and add next" }}</button>
+</form>
+
+<script>
+  const format = document.getElementById("format");
+  function toggle() {
+    document.querySelectorAll("[data-show]").forEach(
+      el => el.hidden = !el.dataset.show.split(" ").includes(format.value));
+  }
+  format.addEventListener("change", toggle);
+  toggle();
+
+  // Paste a screenshot (Win+Shift+S) into an image box
+  document.querySelectorAll(".slot").forEach(slot => slot.addEventListener("paste", e => {
+    const file = [...e.clipboardData.files].find(f => f.type.startsWith("image/"));
+    if (!file) return;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    slot.querySelector("input[type=file]").files = transfer.files;
+    e.preventDefault();
+  }));
+
+  const preview = document.getElementById("preview");
+  document.querySelector("form").addEventListener("input", e => {
+    if (!e.target.value || !e.target.value.includes("\\(")) return;
+    preview.textContent = e.target.value;
+    if (window.renderMathInElement) renderMathInElement(preview);
+  });
+</script>
+{% endblock %}

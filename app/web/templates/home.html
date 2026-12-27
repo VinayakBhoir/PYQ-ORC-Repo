@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Setup is working</h1>
+<p>Papers: <strong>{{ counts.papers }}</strong></p>
+<p>Questions: <strong>{{ counts.questions }}</strong></p>
+<p>Schema version {{ schema_version }}, SQLite {{ sqlite_version }}</p>
+{% endblock %}

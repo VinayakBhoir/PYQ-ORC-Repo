@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ paper.exam }} {{ paper.year }} {{ paper.name }}</h1>
+<p><a href="/papers/{{ paper.id }}/questions/new">+ Add question</a></p>
+<table>
+  <tr><th>No.</th><th>Question</th><th>Type</th><th>Status</th><th></th></tr>
+  {% for q in questions %}
+  <tr>
+    <td>{{ q.display_no or q.number }}</td>
+    <td>{{ q.preview }}</td>
+    <td>{{ q.format }}</td>
+    <td>{{ q.status }}</td>
+    <td><a href="/papers/{{ paper.id }}/questions/{{ q.number }}/edit">Edit</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

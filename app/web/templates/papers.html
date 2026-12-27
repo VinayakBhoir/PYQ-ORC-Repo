@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Papers</h1>
+<p><a href="/papers/new">+ Add paper</a></p>
+{% if papers %}
+<table>
+  <tr><th>Year</th><th>Exam</th><th>Stage</th><th>Paper</th><th>Entered</th><th></th></tr>
+  {% for p in papers %}
+  <tr>
+    <td>{{ p.year }}</td>
+    <td>{{ p.exam }}</td>
+    <td>{{ p.stage or "" }}</td>
+    <td>{{ p.name }} {{ p.shift or "" }} {{ p.booklet_set or "" }}</td>
+    <td>{{ p.entered }} / {{ p.total_questions or "?" }}</td>
+    <td><a href="/papers/{{ p.id }}/questions">Questions</a> | <a href="/papers/{{ p.id }}/edit">Edit</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p>No papers yet.</p>
+{% endif %}
+{% endblock %}

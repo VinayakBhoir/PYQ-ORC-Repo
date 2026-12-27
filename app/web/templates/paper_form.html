@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% macro field(name, label, type="text", required=false) %}
+<label>{{ label }}
+  <input type="{{ type }}" name="{{ name }}"
+         value="{{ values[name] if values.get(name) is not none else '' }}"
+         {% if type == "number" %}step="any"{% endif %}
+         {% if required %}required{% endif %}>
+</label>
+{% endmacro %}
+
+{% block content %}
+<h1>{{ "Edit paper" if paper_id else "Add paper" }}</h1>
+{% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
+
+<form method="post" class="grid">
+  {{ field("exam", "Exam *", required=true) }}
+  {{ field("stage", "Stage (Prelims, Mains)") }}
+  {{ field("year", "Year *", "number", true) }}
+  {{ field("name", "Paper name *", required=true) }}
+  {{ field("exam_date", "Exam date", "date") }}
+  {{ field("shift", "Shift") }}
+  {{ field("booklet_set", "Booklet set") }}
+  <label>Mode
+    <select name="mode">
+      <option value=""></option>
+      {% for m in ["omr", "cbt", "descriptive"] %}
+      <option value="{{ m }}" {% if values.get("mode") == m %}selected{% endif %}>{{ m }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {{ field("duration_mins", "Duration (minutes)", "number") }}
+  {{ field("total_questions", "Total questions", "number") }}
+  {{ field("total_marks", "Total marks", "number") }}
+  {{ field("marks_per_question", "Marks per question", "number") }}
+  {{ field("negative_marks", "Marks lost per wrong answer", "number") }}
+  <label>Qualifying paper
+    <input type="checkbox" name="is_qualifying" value="1"
+           {% if values.get("is_qualifying") %}checked{% endif %}>
+  </label>
+  {{ field("source_file", "PDF file path") }}
+  {{ field("source_url", "Source URL") }}
+  {% if not paper_id %}{{ field("id", "Paper ID (blank = automatic)") }}{% endif %}
+  <button type="submit">Save</button>
+</form>
+{% endblock %}

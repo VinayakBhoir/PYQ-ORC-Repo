@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+{% macro select(name, label, items) %}
+<label>{{ label }}
+  <select name="{{ name }}">
+    <option value="">All</option>
+    {% for value, text in items %}
+    <option value="{{ value }}" {% if f.get(name) == value|string %}selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endmacro %}
+
+<h1>Search</h1>
+<form method="get" class="grid">
+  <label>Words <input name="q" value="{{ f.get('q', '') }}"></label>
+  {{ select("exam", "Exam", exams|map("string")|zip_self if false else []) if false }}
+  <label>Exam <select name="exam"><option value="">All</option>
+    {% for x in exams %}<option {% if f.get("exam") == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Year <select name="year"><option value="">All</option>
+    {% for x in years %}<option {% if f.get("year") == x|string %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  {{ select("topic", "Subject / topic", topics) }}
+  <label>Type <select name="format"><option value="">All</option>
+    {% for x in formats %}<option {% if f.get("format") == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Tag <select name="tag"><option value="">All</option>
+    {% for x in tags %}<option {% if f.get("tag") == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <label>Difficulty <select name="difficulty"><option value="">All</option>
+    {% for x in ["easy", "moderate", "hard"] %}<option {% if f.get("difficulty") == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+  <button type="submit">Search</button>
+</form>
+
+<p>{{ results|length }} result(s){% if results|length == 100 %} (first 100){% endif %}</p>
+<table>
+  {% for r in results %}
+  <tr>
+    <td>{{ r.preview }}<br><small>Asked {{ r.times_asked }} time(s): {{ r.asked_in }}</small></td>
+    <td><a href="/papers/{{ r.paper_id }}/questions/{{ r.number }}/edit">Open</a></td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}
