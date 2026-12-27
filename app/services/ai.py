@@ -1,6 +1,7 @@
 import json
 import os
 import urllib.request
+import base64
 
 URL = "http://127.0.0.1:11434/api/chat"
 MODEL = os.environ.get("PYQ_AI_MODEL", "gemma3:4b")
@@ -53,9 +54,34 @@ def new_words(fields: dict, raw: str) -> list[str]:
              *fields["options"]]
     return [w for p in parts for w in words(p) if w and w not in seen][:10]
 
+ONLINE_MODEL = os.environ.get("PYQ_ONLINE_MODEL", "gemini-3.8-flash")
 
-def structure(raw: str, topics: list[str]) -> dict:
-    fields = call(PROMPT.replace("{topics}", "; ".join(topics[:100])), raw)
+
+def call_online(system: str, image: bytes) -> dict:
+    key = os.environ.get("GEMINI_API_KEY")
+    if not key:
+        raise ValueError("GEMINI_API_KEY is not set")
+    mime = "image/jpeg" if image.startswith(b"\xff\xd8") else "image/png"
+    body = json.dumps({
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"parts": [
+            {"text": "Read the question in this image."},
+            {"inline_data": {"mime_type": mime,
+                             "data": base64.b64encode(image).decode()}}]}],
+        "generationConfig": {"responseMimeType": "application/json",
+                             "responseJsonSchema": SCHEMA},
+    }).encode()
+    url = ("https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{ONLINE_MODEL}:generateContent")
+    request = urllib.request.Request(
+        url, body, {"Content-Type": "application/json", "x-goog-api-key": key})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        parts = json.load(response)["candidates"][0]["content"]["parts"]
+    return json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
+
+def structure(raw: str, topics: list[str], image: bytes | None = None) -> dict:
+    system = PROMPT.replace("{topics}", "; ".join(topics[:100]))
+    fields = call_online(system, image) if image else call(system, raw)
     for name, spec in SCHEMA["properties"].items():
         value = fields.get(name)
         if spec["type"] == "array":
