@@ -2,6 +2,7 @@
 {% block content %}
 <h1>{{ paper.exam }} {{ paper.year }} {{ paper.name }}</h1>
 <p><a href="/papers/{{ paper.id }}/questions/new">+ Add question</a></p>
+<p><a href="/papers/{{ paper.id }}/key">Answer key</a></p>
 <table>
   <tr><th>No.</th><th>Question</th><th>Type</th><th>Status</th><th></th></tr>
   {% for q in questions %}

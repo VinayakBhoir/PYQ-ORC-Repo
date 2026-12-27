@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="/papers/{{ paper.id }}/questions">← {{ paper.id }}</a></p>
+<h1>Answer key: {{ key_type }}</h1>
+<p><a href="?type=first">First key</a> | <a href="?type=final">Final key</a></p>
+{% if message %}<p class="ok">{{ message }}</p>{% endif %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" class="stack">
+  <input type="hidden" name="type" value="{{ key_type }}">
+  <label>One per line: question number, space, option(s). X = cancelled.
+    <textarea name="answers" rows="20">{{ text }}</textarea></label>
+  <button type="submit">Save key</button>
+</form>
+{% endblock %}
