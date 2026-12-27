@@ -2,6 +2,7 @@ import json
 
 from app.models.question import QuestionEntry
 from app.repositories import questions as repo
+from app.repositories import classify, questions as repo
 
 
 def build_content(entry: QuestionEntry) -> dict:
@@ -100,5 +101,6 @@ def save(conn, paper_id: str, entry: QuestionEntry, old_number: int | None = Non
             repo.update_question(conn, question_id, entry.format, content_json, explanation)
             repo.update_appearance(conn, old_number, data)
         repo.set_answers(conn, question_id, entry.correct)
+        classify.apply(conn, question_id, entry.topic, entry.tags, entry.difficulty)
         repo.index_for_search(conn, question_id,
                               {lang: search_text(w) for lang, w in content.items()})

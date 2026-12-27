@@ -12,6 +12,7 @@ from app.repositories import questions as repo
 from app.services import images
 from app.services import questions as service
 from app.web.routes import templates
+from app.repositories import classify
 
 router = APIRouter(prefix="/papers/{paper_id}/questions")
 
@@ -53,6 +54,7 @@ def edit_question(number: int, request: Request, paper=Depends(find_paper),
     if not row or row["format"] not in FORMATS:
         raise HTTPException(404, "Question not found or not editable yet")
     values = service.to_form(row, repo.answers(db, row["question_id"]))
+    values.update(classify.load(db, row["question_id"]))
     return show_form(request, paper, values, number)
 
 
@@ -84,7 +86,7 @@ async def submit(request, paper, db, number=None):
         url = base
     return RedirectResponse(url, status_code=303)
 
-
+ygy
 @router.post("/new")
 async def create_question(request: Request, paper=Depends(find_paper),
                           db: sqlite3.Connection = Depends(get_db)):

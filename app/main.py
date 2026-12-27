@@ -9,6 +9,7 @@ from app.db.migrate import migrate
 from app.web.papers import router as papers_router
 from app.web.questions import router as questions_router
 from app.web.routes import router
+from app.web.search import router as search_router
 
 
 @asynccontextmanager
@@ -28,3 +29,4 @@ app.mount("/images", StaticFiles(directory=config.IMAGES_DIR), name="images")
 app.include_router(router)
 app.include_router(papers_router)
 app.include_router(questions_router)
+app.include_router(search_router)

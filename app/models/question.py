@@ -31,6 +31,9 @@ class QuestionEntry(BaseModel):
     format: Literal["direct", "statements", "match", "math", "series", "data", "figure"]
     status: Literal["draft", "proofread", "verified"] = "draft"
     notes: str | None = None
+    topic: str | None = None
+    tags: str | None = None
+    difficulty: Literal["easy", "moderate", "hard"] | None = None
     correct: list[int] = []
     printed: list[Literal["en", "mr", "hi"]] = []
     wording: dict[str, Wording] = {}

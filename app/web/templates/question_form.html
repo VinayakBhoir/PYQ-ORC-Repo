@@ -39,6 +39,16 @@
         {% endfor %}
       </select>
     </label>
+        <label>Subject > Topic > Subtopic <input name="topic" value="{{ val('topic') }}" placeholder="History > Modern India"></label>
+    <label>Tags, comma separated <input name="tags" value="{{ val('tags') }}"></label>
+    <label>Difficulty
+      <select name="difficulty">
+        <option value=""></option>
+        {% for d in ["easy", "moderate", "hard"] %}
+        <option {% if values.get("difficulty") == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </label>
   </div>
 
   <p>Printed on the paper (blank = the languages you fill):
