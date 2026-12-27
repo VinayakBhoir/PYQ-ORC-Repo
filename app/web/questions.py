@@ -55,6 +55,8 @@ def edit_question(number: int, request: Request, paper=Depends(find_paper),
         raise HTTPException(404, "Question not found or not editable yet")
     values = service.to_form(row, repo.answers(db, row["question_id"]))
     values.update(classify.load(db, row["question_id"]))
+    values["shared"] = repo.times_used(db, row["question_id"])
+    values["own_wording"] = "1" if row["printed"] else ""
     return show_form(request, paper, values, number)
 
 
@@ -86,7 +88,6 @@ async def submit(request, paper, db, number=None):
         url = base
     return RedirectResponse(url, status_code=303)
 
-ygy
 @router.post("/new")
 async def create_question(request: Request, paper=Depends(find_paper),
                           db: sqlite3.Connection = Depends(get_db)):

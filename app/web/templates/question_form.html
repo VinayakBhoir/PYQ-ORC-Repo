@@ -16,7 +16,8 @@
 
 <p><a href="/papers/{{ paper.id }}/questions">← {{ paper.id }}</a></p>
 <h1>{{ "Edit question" if number else "Add question" }}</h1>
-{% if saved %}<p class="ok">Question {{ saved }} saved.</p>{% endif %}
+{% if saved %}<p class="ok">Question {{ saved }} saved.
+  <a href="/papers/{{ paper.id }}/questions/{{ saved }}/similar">Check for similar</a></p>{% endif %}
 {% for e in errors %}<p class="error">{{ e }}</p>{% endfor %}
 
 <form method="post" class="stack" enctype="multipart/form-data">
@@ -98,6 +99,15 @@
   {{ image("scan", "Crop of the scanned question (optional)") }}
   <label>Notes (printing errors, doubts) <textarea name="notes" rows="2">{{ val('notes') }}</textarea></label>
   <div id="preview" class="preview">Equation preview appears here as you type.</div>
+    {% if values.get("shared")|int > 1 %}
+  <div class="slot">
+    <input type="hidden" name="shared" value="{{ values.shared }}">
+    <strong>This question appears in {{ values.shared }} papers. If you changed the wording:</strong>
+    <label class="inline"><input type="radio" name="wording_mode" value="all"> Fix or translation: apply to all</label>
+    <label class="inline"><input type="radio" name="wording_mode" value="keep"> Keep old wording for the other papers</label>
+    {% if values.get("own_wording") %}<small>This paper has its own printed wording, which this form doesn't change.</small>{% endif %}
+  </div>
+  {% endif %}
   <button type="submit">{{ "Save" if number else "Save and add next" }}</button>
 </form>
 

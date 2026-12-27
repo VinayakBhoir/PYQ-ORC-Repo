@@ -3,6 +3,7 @@ import json
 from app.models.question import QuestionEntry
 from app.repositories import questions as repo
 from app.repositories import classify, questions as repo
+from app.repositories import duplicates
 
 
 def build_content(entry: QuestionEntry) -> dict:
@@ -95,9 +96,13 @@ def save(conn, paper_id: str, entry: QuestionEntry, old_number: int | None = Non
         else:
             row = repo.get(conn, paper_id, old_number)
             question_id = row["question_id"]
-            # Shared questions need the "keep old wording?" prompt (stage 6)
-            if repo.times_used(conn, question_id) > 1:
-                raise ValueError("This question is shared by several papers.")
+            if (repo.times_used(conn, question_id) > 1
+                    and json.loads(row["content"]) != content):
+                if not entry.wording_mode:
+                    raise ValueError("Shared question: choose how to apply the change.")
+                if entry.wording_mode == "keep":
+                    duplicates.keep_old_wording(conn, question_id, row["content"],
+                                                paper_id, old_number)   
             repo.update_question(conn, question_id, entry.format, content_json, explanation)
             repo.update_appearance(conn, old_number, data)
         repo.set_answers(conn, question_id, entry.correct)

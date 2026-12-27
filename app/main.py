@@ -11,6 +11,7 @@ from app.web.questions import router as questions_router
 from app.web.routes import router
 from app.web.search import router as search_router
 from app.web.keys import router as keys_router
+from app.web.duplicates import router as duplicates_router
 
 
 @asynccontextmanager
@@ -32,3 +33,4 @@ app.include_router(papers_router)
 app.include_router(questions_router)
 app.include_router(search_router)
 app.include_router(keys_router)
+app.include_router(duplicates_router)

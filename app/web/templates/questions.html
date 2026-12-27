@@ -11,7 +11,8 @@
     <td>{{ q.preview }}</td>
     <td>{{ q.format }}</td>
     <td>{{ q.status }}</td>
-    <td><a href="/papers/{{ paper.id }}/questions/{{ q.number }}/edit">Edit</a></td>
+    <td><a href="/papers/{{ paper.id }}/questions/{{ q.number }}/edit">Edit</a>  | <a href="/papers/{{ paper.id }}/questions/{{ q.number }}/similar">Similar</a></td>
+    
   </tr>
   {% endfor %}
 </table>

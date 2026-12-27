@@ -34,6 +34,7 @@ class QuestionEntry(BaseModel):
     topic: str | None = None
     tags: str | None = None
     difficulty: Literal["easy", "moderate", "hard"] | None = None
+    wording_mode: Literal["all", "keep"] | None = None
     correct: list[int] = []
     printed: list[Literal["en", "mr", "hi"]] = []
     wording: dict[str, Wording] = {}
